@@ -1,0 +1,56 @@
+# Deployment: runs 2 copies of the flight price API in the cluster
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voyage-api
+  labels:
+    app: voyage-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: voyage-api
+  template:
+    metadata:
+      labels:
+        app: voyage-api
+    spec:
+      containers:
+        - name: voyage-api
+          # Replace YOUR_DOCKERHUB_USER with your Docker Hub username after pushing the image
+          image: YOUR_DOCKERHUB_USER/voyage-api:latest
+          ports:
+            - containerPort: 5000
+          # Health check: Kubernetes restarts the container if /health stops responding
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+# Service: gives the pods one stable address and exposes them outside the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: voyage-api-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: voyage-api
+  ports:
+    - port: 80
+      targetPort: 5000
