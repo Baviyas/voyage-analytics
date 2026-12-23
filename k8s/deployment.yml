@@ -17,11 +17,9 @@ spec:
     spec:
       containers:
         - name: voyage-api
-          # Replace YOUR_DOCKERHUB_USER with your Docker Hub username after pushing the image
-          image: YOUR_DOCKERHUB_USER/voyage-api:latest
+          image: baviyas/voyage-api:latest
           ports:
             - containerPort: 5000
-          # Health check: Kubernetes restarts the container if /health stops responding
           readinessProbe:
             httpGet:
               path: /health
