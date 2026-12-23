@@ -5,7 +5,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "YOUR_DOCKERHUB_USER/voyage-api"
+        IMAGE_NAME = "baviyas/voyage-api"
         IMAGE_TAG  = "${BUILD_NUMBER}"
     }
 
@@ -71,8 +71,8 @@ print('Model check passed:', round(price, 2))
 
         stage('Deploy to Kubernetes') {
             steps {
-                // Point the deployment at the new image, then wait for the rollout
-                sh 'sed -i "s|YOUR_DOCKERHUB_USER/voyage-api:latest|${IMAGE_NAME}:${IMAGE_TAG}|" k8s/deployment.yml'
+                // Point the deployment at the new image, whatever image name it currently has
+                sh 'sed -i "s|image: .*voyage-api.*|image: ${IMAGE_NAME}:${IMAGE_TAG}|" k8s/deployment.yml'
                 sh 'kubectl apply -f k8s/deployment.yml'
                 sh 'kubectl rollout status deployment/voyage-api --timeout=120s'
             }
