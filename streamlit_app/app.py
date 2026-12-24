@@ -30,7 +30,7 @@ def build_row(columns, origin, dest, flight_type, agency, distance, flight_date)
     row = dict.fromkeys(columns, 0)
     row['distance'] = distance
     row['month'] = flight_date.month
-    row['dayofweek'] = flight_date.dayofweek
+    row['dayofweek'] = flight_date.weekday()
     row['days_since_start'] = (flight_date - START_DATE).days
 
     if origin != 'Aracaju (SE)':
