@@ -1,6 +1,6 @@
 # MLflow tracking: logs the linear and gradient-boosting models, their settings,
 # their scores, and the saved model file, so each run can be compared and reproduced.
-# Run from the repo root with: py -3.12 mlflow/track_experiment.py
+# Run from the repo root with: py -3.12 mlflow\track_experiment.py
 import joblib
 import mlflow
 import mlflow.sklearn
@@ -13,6 +13,11 @@ from sklearn.metrics import mean_squared_error, r2_score
 DATA_URL = "https://raw.githubusercontent.com/Baviyas/voyage-analytics/refs/heads/main/flights.csv"
 EXPERIMENT_NAME = "flight_price_regression"
 
+# Types MLflow needs to trust before it saves a scikit-learn model.
+# These are the scikit-learn internals used by HistGradientBoostingRegressor.
+# The model is created and saved by this project, so these types are trusted.
+TRUSTED_TYPES = ["sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"]
+
 mlflow.set_experiment(EXPERIMENT_NAME)
 
 
@@ -21,7 +26,7 @@ def prepare_data():
     flights = pd.read_csv(DATA_URL)
     flights['date'] = pd.to_datetime(flights['date'], format='%m/%d/%Y')
     flights['month'] = flights['date'].dt.month
-    flights['dayofweek'] = flights['date'].dt.weekday
+    flights['dayofweek'] = flights['date'].dt.day_of_week
     flights['days_since_start'] = (flights['date'] - flights['date'].min()).dt.days
 
     model_df = pd.get_dummies(flights, columns=['from', 'to', 'flightType', 'agency'],
@@ -52,7 +57,7 @@ def log_run(run_name, model, params, X_tr, X_te, y_tr, y_te):
         mlflow.log_metric("rmse_time_split", rmse)
         mlflow.log_metric("r2_time_split", r2)
 
-        mlflow.sklearn.log_model(model, name="model")
+        mlflow.sklearn.log_model(model, name="model", skops_trusted_types=TRUSTED_TYPES)
         print(f"{run_name}: RMSE={rmse:.2f}, R2={r2:.4f}")
         return model
 
