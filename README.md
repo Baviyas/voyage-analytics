@@ -1,25 +1,28 @@
 # Voyage Analytics: Flight Price Prediction
 
-An end-to-end machine learning project that predicts flight prices from route, flight class, agency, distance, and travel date, and prepares the final model for deployment.
+An end-to-end machine learning project that predicts flight prices from route, flight class, agency, distance, and travel date, and prepares the final model for deployment. A second part tests whether gender can be predicted from user profiles.
 
 ## Repository contents
 
 | File | Description |
 |---|---|
-| `1_regression_flight_price.ipynb` | Colab notebook: data analysis, charts, feature engineering, models, evaluation, and model saving |
-| `flight_price_model.joblib` | Final trained model (HistGradientBoostingRegressor) |
-| `model_columns.joblib` | The 24 input feature names, in the order the model expects |
-| `flights.csv`, `hotels.csv`, `users.csv` | Dataset files |
+| `1_regression_flight_price.ipynb` | Colab notebook: flight price regression, charts, feature engineering, models, evaluation, and model saving |
 | `2_classification_gender.ipynb` | Colab notebook: gender classification from age and company, with logistic regression and random forest models |
+| `flight_price_model.joblib` | Final trained flight price model (HistGradientBoostingRegressor) |
+| `model_columns.joblib` | The 24 input feature names for the flight price model, in the order the model expects |
 | `gender_model.joblib` | Random forest trained on all labelled users, for the classification notebook |
 | `gender_columns.joblib` | The five input feature names for the classification model |
+| `flights.csv`, `hotels.csv`, `users.csv` | Dataset files |
 
 ## Data
 
 - **flights.csv:** 271,888 rows. Target: `price`. Features: `from`, `to`, `flightType`, `agency`, `distance`, `time`, `date`.
-- **hotels.csv** and **users.csv** are linked to flights through `travelCode` and `userCode`. They are not used in the flight price model.
+- **users.csv:** 1,340 users. Used for the gender classification, after removing 140 users with unknown gender.
+- **hotels.csv** is linked to flights through `travelCode` and `userCode`. It is not used in either model.
 
-## Approach
+## Flight price regression
+
+### Approach
 
 1. **Data check:** no missing values, no duplicates, no price outliers.
 2. **Feature engineering:** the date becomes month, day of week, and days since the first flight. Origin, destination, flight class, and agency are one-hot encoded. `time` is dropped because it correlates 1.00 with `distance`.
@@ -29,24 +32,14 @@ An end-to-end machine learning project that predicts flight prices from route, f
    - HistGradientBoostingRegressor tuned with GridSearchCV (final model)
 4. **Evaluation:** a time-based split (train on the earliest 80% of dates, test on the latest 20%).
 
-## Results (time-based split)
+### Results (time-based split)
 
 | Model | RMSE | R² |
 |---|---|---|
 | Linear regression | 102.18 | 0.9207 |
 | HistGradientBoostingRegressor (tuned) | 0.44 | 1.0 |
 
-## Setup
-
-```bash
-pip install -r requirements.txt
-```
-
-The notebook loads the data directly from this repository, so no manual download is needed.
-
-## Usage
-
-Load the saved model and predict a fare:
+### Usage
 
 ```python
 import joblib
@@ -68,13 +61,23 @@ row['agency_Rainbow'] = 1
 
 print(model.predict(row)[0])
 ```
-## Classification (gender prediction)
+
+## Gender classification
 
 A second notebook tests whether a user's gender can be predicted from age and company. It uses 900 labelled users (male and female), an 80/20 stratified split, and two models: logistic regression and a random forest.
 
 Neither model separates the two genders. Both score close to chance on the test set (accuracy about 0.51 to 0.52), a binomial test confirms the random forest is not significantly better than guessing, and age and company show no meaningful relationship with gender. The saved gender model is included for the deployment workflow, but its predictions should not be used for targeting or pricing.
 
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+Both notebooks load their data directly from this repository, so no manual download is needed.
+
 ## Limitations
 
-- Every test route also appears in the training data, so performance on unseen routes is not yet tested.
-- The data is highly structured, so validate the model on new routes and periods before using it for live pricing.
+- Every flight test route also appears in the training data, so performance on unseen routes is not yet tested.
+- The flight price data is highly structured, so validate the model on new routes and periods before using it for live pricing.
+- The gender classifier does not work on these features, and gender prediction would need a separate review of accuracy, fairness, and privacy before any use.
