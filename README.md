@@ -10,6 +10,9 @@ An end-to-end machine learning project that predicts flight prices from route, f
 | `flight_price_model.joblib` | Final trained model (HistGradientBoostingRegressor) |
 | `model_columns.joblib` | The 24 input feature names, in the order the model expects |
 | `flights.csv`, `hotels.csv`, `users.csv` | Dataset files |
+| `2_classification_gender.ipynb` | Colab notebook: gender classification from age and company, with logistic regression and random forest models |
+| `gender_model.joblib` | Random forest trained on all labelled users, for the classification notebook |
+| `gender_columns.joblib` | The five input feature names for the classification model |
 
 ## Data
 
@@ -65,6 +68,11 @@ row['agency_Rainbow'] = 1
 
 print(model.predict(row)[0])
 ```
+## Classification (gender prediction)
+
+A second notebook tests whether a user's gender can be predicted from age and company. It uses 900 labelled users (male and female), an 80/20 stratified split, and two models: logistic regression and a random forest.
+
+Neither model separates the two genders. Both score close to chance on the test set (accuracy about 0.51 to 0.52), a binomial test confirms the random forest is not significantly better than guessing, and age and company show no meaningful relationship with gender. The saved gender model is included for the deployment workflow, but its predictions should not be used for targeting or pricing.
 
 ## Limitations
 
