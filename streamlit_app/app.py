@@ -73,3 +73,33 @@ st.divider()
 st.subheader('About this model')
 st.write('Gradient boosting model (HistGradientBoostingRegressor) trained on 271,888 flights. '
          'On a time-based test split it reached R² of 1.0 and RMSE of 0.44.')
+
+# ---- Hotel recommendation -------------------------------------------------
+RECOMMEND_PATH = os.path.join(BASE_DIR, 'recommend_popularity.joblib')
+
+
+@st.cache_resource
+def load_popularity():
+    """Load the hotel popularity ranking once, and reuse it across user sessions."""
+    return joblib.load(RECOMMEND_PATH)
+
+
+st.divider()
+st.header('Hotel recommendation')
+st.write('Select the hotels a guest has already booked. The app suggests up to three hotels '
+         'they have not booked, ranked by overall popularity.')
+
+popularity = load_popularity()
+booked = st.multiselect('Hotels already booked', popularity.index.tolist())
+
+if st.button('Recommend hotels'):
+    options = [h for h in popularity.index if h not in booked][:3]
+    if options:
+        st.write('Recommended hotels:')
+        for rank, hotel in enumerate(options, start=1):
+            st.write(f'{rank}. {hotel}')
+    else:
+        st.warning('This guest has already booked every hotel, so there is nothing left to recommend.')
+    st.caption('Popularity baseline. On our leave-one-out test it matched the personalised model '
+               '(hit rate 0.944 at k = 3), and that test cannot separate the two methods. '
+               'Treat these suggestions as a starting point, not a validated ranking.')
