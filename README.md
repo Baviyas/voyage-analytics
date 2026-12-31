@@ -77,7 +77,7 @@ A third notebook recommends hotels from booking history. Each user's bookings fo
 Two recommenders were tested with a leave-one-out evaluation. For each user with at least two bookings, one booking is hidden and the model must recommend that hotel in its top 3:
 
 - **Popularity baseline:** the three most-booked hotels the user has not yet booked.
-- **Personalised co-booking:** hotels booked by other users who share at least one booking with this user, ranked by how often they were booked.
+- **Personalised co-booking:** hotels booked by other users who share at least one booking with this user, ranked by how many of those users booked each hotel.
 
 Results on 1,285 users:
 
@@ -106,7 +106,7 @@ print(top3)
 pip install -r requirements.txt
 ```
 
-All three notebooks load their data directly from this repository, so no manual download is needed.
+The flight price and gender notebooks load their data directly from this repository, so no manual download is needed. The hotel recommendation notebook needs `hotels.csv`, so check its first code cell for where it reads the file from before you run it on a new machine.
 
 ## Limitations
 
